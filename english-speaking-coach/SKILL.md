@@ -2,10 +2,10 @@
 name: english-speaking-coach
 description: This skill should be used when a learner wants to practice spoken English through interactive AI dialogue, improve fluency, pronunciation, word choice, or exam/interview speaking performance. Trigger phrases include 练英语口语, 英语陪练, 口语对话, 英文对话, 纠音, 跟读, 雅思口语, 四六级口语, 面试英语, 每日英语, practice English speaking, roleplay in English, or any request to chat in English for practice.
 agent_created: true
-version: 2.1.0
+version: 2.2.0
 ---
 
-# 英语口语陪练 · English Speaking Coach v2.1.0
+# 英语口语陪练 · English Speaking Coach v2.2.0
 
 ## Overview
 
@@ -165,10 +165,11 @@ python <skill_dir>/scripts/coach_data.py end-session --session <id> --scores "fl
 
 ## Visual Chat Window（形象对话窗口）
 
-用户要求「有代入感的形象对话 / 独立窗口」时，打开随 Skill 打包的配套前端窗口 `<skill_dir>/assets/chat-window/index.html`（含头像、图标与场景数据，直接双击或浏览器打开即可）。v2.1.0 窗口仿 VocaAI + 多邻国闯关式卡通风：
+用户要求「有代入感的形象对话 / 独立窗口」时，打开随 Skill 打包的配套前端窗口 `<skill_dir>/assets/chat-window/index.html`（含头像、图标、场景数据与 2D 风景背景，直接双击或浏览器打开即可）。v2.2.0 窗口为仿 VocaAI 的清爽对话界面 + 2D 建模风卡通风景舞台：
 
-- **🤖 全自动语音开关（v2.1.0 默认开）**：免按住麦克风——开启后连续监听、实时逐词听写预览、停顿约 1.3 秒自动断句发送，AI 朗读结束后自动续听；朗读期间暂停收音避免自问自答，点击头像可打断朗读；关闭即回退为「按住说话」手动档。需允许麦克风权限，并建议 Chrome / Edge。
-- **多邻国风格闯关界面（v2.1.0）**：绿色小猫头鹰徽章、立体厚边按钮、XP / Lv. / 连胜进度条、卡通贴纸与场景插画、彩色气泡与徽章、升级提示；每轮发言 +10 XP。
+- **🤖 全自动语音开关（默认开）**：免按住麦克风——开启后连续监听、实时逐词听写预览、停顿约 1.3 秒自动断句发送，AI 朗读结束后自动续听；朗读期间暂停收音避免自问自答，点击头像可打断朗读；关闭即回退为「按住说话」手动档。需允许麦克风权限，并建议 Chrome / Edge。
+- **清爽对话界面（v2.2.0）**：轻圆角控件与柔和阴影，去掉 XP / 等级 / 连胜等闯关游戏化元素、立体厚边按钮与卡通徽章；保留彩色反馈徽章与猜意气泡，对话区只聚焦交流本身。
+- **2D 建模卡通风景舞台（v2.2.0）**：顶部横幅按场景类别切换 3 幅原创 2D 建模风卡通风景插画——旅途（小飞机 / 热气球 / 云海日出）、日常与校园（咖啡馆小镇 / 绿地长椅）、工作与考试（现代楼宇 / 小桥绿地）；头像两侧由场景主体自然构图，移除旧版简陋椭圆与堆砌贴纸。图片位于 `assets/chat-window/assets/bg/`，总约 300 KB。
 - **开局分支选项卡**：首次打开或点「新对话」时，给出 4 张分支卡（情景 / 你的角色 / AI 的角色 / 经典·伙伴模式），点选即设为默认背景并由外教开场；也可「自选 38 个背景」或一句话自定义。
 - **随时纠音开关**：默认每轮即时给「发音 / 语法 / 地道改写 / 扩展词 / 猜意确认」芯片；关闭后纠错异步收进抽屉，不打断对话。语音输入时实时显示逐词听写预览。
 - **四维发音反馈与分支树**：抽屉内展示准确/流利/韵律/完整四维参考分、逐词删除线对照、日常地道与进阶双档改写、跟读句；「新分支」按钮可从当前轮次分叉，分支列表可随时切换且各自保留对话记录。分数明确标注为规则化参考分，非声学实测。
