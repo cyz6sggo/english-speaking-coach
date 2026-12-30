@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Coach · 英语口语陪练</title>
+<style>
+  :root{
+    --green:#58cc02; --green-d:#46a302; --green-soft:#e9f9dc;
+    --blue:#1cb0f6; --blue-d:#1899d6; --blue-soft:#ddf4ff;
+    --orange:#ff9600; --orange-d:#dd8200; --orange-soft:#fff3e0;
+    --yellow:#ffc800; --purple:#ce82ff; --red:#ff4b4b; --red-soft:#ffe6e6;
+    --ink:#3c3c3c; --sub:#777777; --line:#e5e5e5; --bg:#ffffff;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Arial Rounded MT Bold","Trebuchet MS","PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--ink);height:100vh;overflow:hidden}
+  button,input{font-family:inherit;outline:none}
+  .app{display:flex;height:100vh;width:100vw}
+
+  /* ---------- clean rounded controls ---------- */
+  .chunky{border:1.5px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);font-weight:700;font-size:12.5px;padding:8px 13px;cursor:pointer;transition:.15s;white-space:nowrap;box-shadow:0 1px 3px rgba(30,60,90,.05)}
+  .chunky:hover{background:#f6f9fc;border-color:#cfe0ee}
+  .chunky:active{transform:translateY(1px)}
+  .chunky.green{background:var(--green);border-color:var(--green);color:#fff}
+  .chunky.green:hover{filter:brightness(1.04)}
+  .chunky.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+  .chunky.orange{background:var(--orange);border-color:var(--orange);color:#fff}
+  .chunky.purple{background:var(--purple);border-color:var(--purple);color:#fff}
+  .chunky.on{background:var(--orange-soft);border-color:var(--orange);color:var(--orange-d)}
+  .chunky.off{opacity:.68}
+  .seg{display:flex;background:#f2f5f8;border:1px solid #e7edf3;border-radius:11px;padding:2px;gap:2px}
+  .seg button{border:0;background:transparent;font-size:11px;font-weight:700;padding:5px 8px;border-radius:9px;color:var(--sub);cursor:pointer}
+  .seg button.on{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(30,60,90,.1)}
+  .close{border:0;background:#f3f6f9;color:var(--sub);width:30px;height:30px;border-radius:9px;font-size:18px;font-weight:700;cursor:pointer}
+
+  /* ---------- sidebar ---------- */
+  .sidebar{width:256px;flex:0 0 256px;background:#fff;border-right:2px solid var(--line);display:flex;flex-direction:column;padding:16px 13px;gap:13px;overflow:hidden}
+  .brand{display:flex;align-items:center;gap:10px;padding:2px 4px}
+  .brand-mark{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#38bdf8,#22a06b);display:grid;place-items:center;box-shadow:0 3px 10px rgba(34,160,107,.22)}
+  .brand-mark svg{width:32px;height:32px}
+  .brand-txt b{display:block;font-size:16px;letter-spacing:.2px;color:var(--ink)}
+  .brand-txt span{font-size:10.5px;color:var(--sub);font-weight:700}
+  .side-label{font-size:10.5px;font-weight:800;color:var(--sub);letter-spacing:.6px;padding:0 5px;text-transform:uppercase;display:flex;align-items:center;gap:5px}
+  .tutor-list,.scene-list{display:flex;flex-direction:column;gap:6px;overflow-y:auto;padding-right:2px}
+  .tutor-list{max-height:198px}
+  .scene-list{flex:1}
+  .tutor{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:13px;cursor:pointer;border:2px solid transparent;transition:.15s;background:#fff}
+  .tutor:hover{background:#f6f9f2}
+  .tutor.active{background:var(--green-soft);border-color:var(--green)}
+  .tutor-av{width:36px;height:36px;border-radius:50%;object-fit:contain;background:#f2f7eb;flex:0 0 36px}
+  .tutor-meta b{display:block;font-size:12.5px}
+  .tutor-meta span{font-size:10px;color:var(--sub);font-weight:700}
+  .scene-item{padding:8px 10px;border-radius:12px;cursor:pointer;border:2px solid transparent;transition:.15s}
+  .scene-item:hover{background:#f6f9f2}
+  .scene-item.active{background:var(--green-soft);border-color:var(--green)}
+  .scene-item b{display:block;font-size:12px;font-weight:800}
+  .scene-item span{font-size:10px;color:var(--sub);font-weight:700}
+  .side-settings{border-top:2px dashed var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+  .setting-row{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:800;color:var(--sub);padding:0 4px;gap:6px}
+
+  /* ---------- main stage ---------- */
+  .stage{flex:1;display:flex;flex-direction:column;min-width:0;background:#fff;position:relative}
+  .topbar{min-height:62px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:8px 16px;border-bottom:2px solid var(--line);gap:10px;z-index:3;flex-wrap:wrap}
+  .top-title{display:flex;align-items:center;gap:7px;min-width:0}
+  .top-title b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chip{font-size:10px;padding:3px 9px;border-radius:99px;background:var(--green-soft);color:var(--green-d);font-weight:800;white-space:nowrap;border:1.5px solid #c9edb0}
+  .chip.orange{background:var(--orange-soft);color:var(--orange-d);border-color:#ffdca8}
+  .top-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .top-actions .chunky{font-size:11.5px;padding:7px 10px;border-radius:12px}
+  .auto-switch{display:flex;align-items:center;gap:9px;padding:6px 11px;border-radius:15px;border:1.5px solid var(--line);background:#fafafa;box-shadow:0 1px 3px rgba(30,60,90,.05);cursor:pointer;user-select:none;transition:.18s}
+  .auto-switch.on{background:var(--green-soft);border-color:var(--green);border-bottom-color:var(--green-d)}
+  .switch-track{width:40px;height:22px;border-radius:99px;background:#d4d4d4;position:relative;transition:.2s;flex:0 0 40px}
+  .auto-switch.on .switch-track{background:var(--green)}
+  .switch-track i{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);transition:transform .2s}
+  .auto-switch.on .switch-track i{transform:translateX(18px)}
+  .auto-switch .sw-txt b{display:block;font-size:11.5px;color:var(--ink);line-height:1.25}
+  .auto-switch .sw-txt span{display:block;font-size:9.5px;color:var(--sub);font-weight:700}
+  .auto-switch.on .sw-txt b{color:var(--green-d)}
+
+  /* ---------- cartoon hero ---------- */
+  .hero{height:204px;flex:0 0 204px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#cfeaff}
+  .scene-bg{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat}
+  .scene-bg.plane{background-image:url("assets/bg/bg_plane.jpg")}
+  .scene-bg.cafe,.scene-bg.daily{background-image:url("assets/bg/bg_town.jpg")}
+  .scene-bg.work,.scene-bg.exam{background-image:url("assets/bg/bg_city.jpg")}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0) 72%,rgba(255,255,255,.9) 100%);pointer-events:none}
+  .avatar-stage{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;margin-top:6px}
+  .avatar-ring{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;position:relative;background:#fff;border:4px solid #fff;box-shadow:0 0 0 4px var(--green),0 8px 22px rgba(30,90,40,.2);cursor:pointer}
+  .avatar-ring::before{content:"";position:absolute;inset:-9px;border-radius:50%;border:3px dashed var(--orange);opacity:0;transition:.25s}
+  .avatar-ring.speaking::before{opacity:1;animation:spin 4s linear infinite}
+  .avatar-ring.listening::before{opacity:1;border-color:var(--blue);animation:spin 3s linear infinite}
+  .avatar-ring.speaking img{animation:bob .6s ease-in-out infinite alternate}
+  .avatar-ring.listening img{animation:bob .9s ease-in-out infinite alternate}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes bob{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-5px) rotate(2deg)}}
+  .avatar-ring img{width:102px;height:102px;object-fit:contain;border-radius:50%}
+  .avatar-name{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:12.5px;font-weight:800;background:#fff;border:1.5px solid var(--line);padding:4px 12px;border-radius:99px;box-shadow:0 2px 8px rgba(30,60,90,.06)}
+  .avatar-name small{font-weight:700;color:var(--sub);font-size:10px}
+  .status-pill{position:absolute;bottom:10px;left:16px;z-index:3;font-size:11px;font-weight:800;color:var(--green-d);background:#fff;border:1.5px solid #c8edb1;padding:5px 11px;border-radius:99px;display:flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(30,60,90,.06)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+  .status-pill.auto .dot{background:var(--blue);box-shadow:0 0 0 3px var(--blue-soft);animation:blink .8s infinite alternate}
+  .status-pill.auto{color:var(--blue-d);border-color:#b4e4ff;box-shadow:0 2px 8px rgba(30,60,90,.06)}
+  .wave{display:flex;align-items:flex-end;gap:2px;height:12px;opacity:0;transition:.2s}
+  .wave i{width:3px;height:4px;background:var(--green);border-radius:2px;animation:w .6s ease-in-out infinite alternate}
+  .wave i:nth-child(2){animation-delay:.1s}.wave i:nth-child(3){animation-delay:.2s}.wave i:nth-child(4){animation-delay:.3s}
+  .avatar-ring.speaking ~ .avatar-name .wave,.avatar-ring.listening ~ .avatar-name .wave{opacity:1}
+  @keyframes w{from{height:3px}to{height:12px}}
+  @keyframes blink{from{opacity:.35}to{opacity:1}}
+
+  /* ---------- transcript ---------- */
+  .transcript{flex:1;overflow-y:auto;padding:14px 22px 18px;display:flex;flex-direction:column;gap:13px;scroll-behavior:smooth;background:linear-gradient(180deg,#ffffff 0%,#fcfdfb 100%)}
+  .turn{display:flex;gap:9px;max-width:100%}
+  .turn.me{flex-direction:row-reverse}
+  .turn-av{width:34px;height:34px;border-radius:50%;object-fit:contain;background:var(--green-soft);border:2px solid #c8edb1;flex:0 0 34px}
+  .turn-me-av{width:34px;height:34px;border-radius:50%;background:var(--orange);border:2px solid var(--orange-d);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800;flex:0 0 34px}
+  .bubble-col{display:flex;flex-direction:column;gap:6px;max-width:min(74%,640px)}
+  .turn.me .bubble-col{align-items:flex-end}
+  .bubble{padding:11px 15px;border-radius:17px;font-size:14.5px;line-height:1.6;font-weight:700;box-shadow:0 2px 8px rgba(30,60,90,.06);border:1.5px solid var(--line)}
+  .turn.ai .bubble{background:#fff;border-bottom-left-radius:6px}
+  .turn.me .bubble{background:var(--blue);border-color:var(--blue);border-bottom-color:var(--blue-d);color:#fff;border-bottom-right-radius:6px;box-shadow:0 2px 8px rgba(28,176,246,.18)}
+  .bubble .zh{display:block;font-size:11.5px;color:var(--sub);margin-top:5px;padding-top:5px;border-top:2px dashed var(--line);font-weight:700}
+  .turn.me .bubble .zh{color:rgba(255,255,255,.88);border-color:rgba(255,255,255,.35)}
+  .bubble.bronze{background:var(--orange-soft);border-color:#ffcf8f;color:#8c5200;box-shadow:0 2px 8px rgba(255,150,0,.12)}
+  .play-btn{border:0;background:transparent;color:var(--blue-d);font-size:11px;cursor:pointer;padding:0 3px;font-weight:800}
+  .badges{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+  .badge{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:4px 10px;font-size:10.5px;font-weight:800;color:var(--sub);cursor:pointer;display:flex;align-items:center;gap:4px;transition:.12s}
+  .badge:hover{transform:translateY(-1px);border-color:var(--blue)}
+  .badge b{color:var(--ink);font-size:11.5px}
+  .badge.good{border-color:#b8e89a;background:var(--green-soft);color:var(--green-d)} .badge.good b{color:var(--green-d)}
+  .badge.warn{border-color:#ffd591;background:var(--orange-soft);color:var(--orange-d)} .badge.warn b{color:var(--orange-d)}
+  .badge.ext{background:var(--blue-soft);border-color:#b4e4ff;color:var(--blue-d)}
+  .typing{display:flex;gap:5px;align-items:center;padding:12px 16px;background:#fff;border:2px solid var(--line);border-radius:16px;width:fit-content;box-shadow:0 2px 8px rgba(30,60,90,.06)}
+  .typing i{width:7px;height:7px;border-radius:50%;background:var(--green);animation:blink .8s infinite alternate}
+  .typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+
+  /* ---------- composer ---------- */
+  .composer{flex:0 0 auto;border-top:2px solid var(--line);padding:11px 20px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff}
+  .hint-line{font-size:11.5px;font-weight:800;color:#a15e00;background:var(--orange-soft);border:2px solid #ffdfae;border-radius:99px;padding:4px 13px}
+  .hint-line:empty{display:none}
+  .interim{font-size:12px;font-weight:800;color:var(--blue-d);background:var(--blue-soft);border:2px solid #bce6ff;border-radius:99px;padding:5px 13px;display:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .interim.show{display:block}
+  .interim .w{opacity:.5;border-bottom:2px dashed var(--blue)}
+  .interim .w.hot{opacity:1;border-bottom:2px solid var(--blue)}
+  .autobar{width:100%;max-width:780px;display:none;align-items:center;justify-content:center;gap:9px;background:var(--green-soft);border:1.5px solid #bce79e;border-radius:14px;box-shadow:0 2px 8px rgba(30,60,90,.05);padding:7px 14px;font-size:12px;font-weight:800;color:var(--green-d)}
+  .autobar.show{display:flex}
+  .autobar .eq{display:flex;align-items:flex-end;gap:3px;height:16px}
+  .autobar .eq i{width:4px;height:5px;background:var(--green);border-radius:3px;animation:w .55s ease-in-out infinite alternate}
+  .autobar .eq i:nth-child(2){animation-delay:.12s}.autobar .eq i:nth-child(3){animation-delay:.24s}.autobar .eq i:nth-child(4){animation-delay:.36s}
+  .input-row{display:flex;align-items:center;gap:9px;width:100%;max-width:780px}
+  .mic{width:56px;height:52px;flex:0 0 56px;border-radius:15px;border:1.5px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer;transition:.12s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;user-select:none;font-size:9px;font-weight:800}
+  .mic svg{width:19px;height:19px}
+  .mic:active{transform:translateY(2px);border-bottom-width:2px}
+  .mic.rec{background:var(--red);border-color:var(--red);border-bottom-color:#d43838;animation:recpulse 1.1s ease-in-out infinite}
+  .mic.auto{background:var(--green);border-color:var(--green);border-bottom-color:var(--green-d)}
+  @keyframes recpulse{0%{box-shadow:0 0 0 0 rgba(255,75,75,.45)}100%{box-shadow:0 0 0 14px rgba(255,75,75,0)}}
+  .txt{flex:1;height:52px;border:1.5px solid var(--line);border-radius:14px;box-shadow:0 1px 4px rgba(30,60,90,.05);padding:0 15px;font-size:13.5px;font-weight:700;background:#fff;transition:.15s;min-width:0}
+  .txt:focus{border-color:var(--blue);border-bottom-color:var(--blue-d)}
+  .send{height:52px;padding:0 20px;border:1.5px solid var(--green);border-radius:14px;background:var(--green);color:#fff;font-size:13px;font-weight:800;cursor:pointer}
+  .send:active{transform:translateY(2px);border-bottom-width:2px}
+  .composer-foot{font-size:10px;color:#999;font-weight:700}
+
+  /* ---------- drawer ---------- */
+  .drawer{width:0;flex:0 0 0;background:#fafcf8;border-left:2px solid var(--line);overflow:hidden;transition:width .25s,flex-basis .25s;display:flex;flex-direction:column}
+  .drawer.open{width:330px;flex-basis:330px}
+  .drawer-head{padding:14px 16px;border-bottom:2px solid var(--line);display:flex;align-items:center;justify-content:space-between;flex:0 0 auto;background:#fff}
+  .drawer-head b{font-size:14px;font-weight:800}
+  .drawer-body{overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:13px}
+  .card{background:#fff;border:1.5px solid var(--line);border-radius:15px;padding:12px 13px}
+  .card h4{font-size:11.5px;color:var(--sub);margin-bottom:9px;font-weight:800;letter-spacing:.3px}
+  .fb-line{font-size:12.5px;line-height:1.65;margin-bottom:7px;font-weight:700}
+  .fb-line:last-child{margin-bottom:0}
+  .fb-line .tag{font-weight:800;margin-right:4px}
+  .shadow-box{background:var(--blue-soft);border:2px solid #c4e9ff;border-radius:11px;padding:8px 10px;font-size:12.5px;line-height:1.6;color:#176d9d;margin:6px 0;font-weight:800}
+  .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .stat{background:#fff;border:1.5px solid var(--line);border-radius:13px;padding:8px;text-align:center}
+  .stat b{display:block;font-size:17px;color:var(--green-d)}
+  .stat span{font-size:9.5px;color:var(--sub);font-weight:800}
+  .phrase{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:9px 0;border-bottom:2px dashed var(--line)}
+  .phrase:last-child{border:0}
+  .phrase b{font-size:12.5px;display:block}
+  .phrase small{font-size:10.5px;color:var(--sub);display:block;margin-top:3px;font-weight:700}
+  .mastery{display:flex;gap:3px;flex:0 0 auto}
+  .mastery button{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:2px 6px;font-size:10px;cursor:pointer;color:var(--sub);font-weight:800}
+  .mastery button.on{background:var(--green);border-color:var(--green);border-bottom-color:var(--green-d);color:#fff}
+  .empty{font-size:11.5px;color:#999;text-align:center;padding:14px 0;font-weight:700}
+  .score4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+  .score4 div{background:var(--green-soft);border:1.5px solid #c8edb1;border-radius:10px;padding:7px 4px;text-align:center}
+  .score4 b{display:block;font-size:14px;color:var(--green-d)}
+  .score4 span{font-size:9.5px;color:var(--sub);font-weight:800}
+  .word-diff{font-size:12.5px;line-height:1.7;background:var(--red-soft);border:2px solid #ffc9c9;border-radius:10px;padding:8px 10px;margin:6px 0;font-weight:700}
+  .word-diff del{color:#d43f3f;margin-right:3px}
+  .word-diff ins{color:var(--green-d);text-decoration:none;font-weight:800}
+  .two-tier{font-size:12px;line-height:1.7;background:var(--blue-soft);border:2px solid #c4e9ff;border-radius:10px;padding:8px 10px;margin:6px 0;font-weight:700}
+  .note-xs{font-size:10px;color:#999;line-height:1.5;margin-top:6px;font-weight:700}
+
+  /* ---------- modals ---------- */
+  .modal{position:fixed;inset:0;background:rgba(50,65,40,.42);display:none;align-items:center;justify-content:center;z-index:20;backdrop-filter:blur(3px)}
+  .modal.show{display:flex}
+  .modal-box{width:min(740px,92vw);max-height:84vh;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 50px rgba(30,60,90,.16);display:flex;flex-direction:column;overflow:hidden}
+  .modal-head{padding:16px 20px;border-bottom:2px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:#f8fcf4}
+  .modal-head b{font-size:16px;font-weight:800;color:var(--green-d)}
+  .cat-tabs{display:flex;gap:6px;padding:13px 20px 8px;flex-wrap:wrap}
+  .cat-tab{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 13px;font-size:11.5px;font-weight:800;cursor:pointer;color:var(--sub)}
+  .cat-tab.on{background:var(--green);border-color:var(--green);border-bottom-color:var(--green-d);color:#fff}
+  .modal-search{padding:0 20px 10px}
+  .modal-search input{width:100%;height:40px;border:2px solid var(--line);border-radius:12px;padding:0 13px;font-size:13px;font-weight:700;background:#fff}
+  .modal-grid{overflow-y:auto;padding:0 20px 18px;display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+  .scene-card{border:1.5px solid var(--line);border-radius:14px;box-shadow:0 1px 4px rgba(30,60,90,.05);padding:10px 12px;cursor:pointer;transition:.15s;background:#fff}
+  .scene-card:hover{border-color:var(--green);background:var(--green-soft);transform:translateY(-1px)}
+  .scene-card b{display:block;font-size:12.5px;margin-bottom:4px;font-weight:800}
+  .scene-card span{font-size:10.5px;color:var(--sub);line-height:1.45;display:block;font-weight:700}
+  .custom-row{padding:0 20px 18px;border-top:2px dashed var(--line);display:flex;gap:8px;align-items:center}
+  .custom-row input{flex:1;height:40px;border:2px solid var(--line);border-radius:12px;padding:0 12px;font-size:12.5px;font-weight:700}
+  .branch-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:16px 20px 8px;overflow-y:auto}
+  .branch-card{border:1.5px solid var(--line);border-radius:16px;padding:13px 14px;cursor:pointer;background:#fff;transition:.15s;display:flex;flex-direction:column;gap:7px}
+  .branch-card:hover{border-color:var(--green);background:var(--green-soft);transform:translateY(-2px)}
+  .branch-card .bc-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .branch-card b{font-size:13.5px;font-weight:800}
+  .branch-card .bc-mode{font-size:10px;padding:3px 9px;border-radius:99px;background:var(--green-soft);color:var(--green-d);font-weight:800;white-space:nowrap;border:1.5px solid #c8edb1}
+  .branch-card .bc-mode.partner{background:var(--orange-soft);color:var(--orange-d);border-color:#ffdca8}
+  .branch-card p{font-size:11px;color:var(--sub);line-height:1.5;font-weight:700}
+  .branch-card .bc-roles{font-size:10.5px;color:var(--ink);background:#f5f8f2;border-radius:9px;padding:6px 9px;font-weight:700}
+  .branch-card .bc-roles em{font-style:normal;color:var(--green-d);font-weight:800}
+  .branch-foot{padding:11px 20px 18px;border-top:2px dashed var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .branch-foot input{flex:1;min-width:200px;height:38px;border:2px solid var(--line);border-radius:11px;padding:0 12px;font-size:12.5px;font-weight:700}
+  .branch-list{padding:14px 20px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+  .branch-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border:2px solid var(--line);border-radius:13px;padding:10px 12px;background:#fff}
+  .branch-row.active{border-color:var(--green);background:var(--green-soft)}
+  .branch-row b{font-size:12.5px;display:block;font-weight:800}
+  .branch-row small{font-size:10px;color:var(--sub);font-weight:700}
+  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--green);color:#fff;border:1.5px solid var(--green);padding:9px 18px;border-radius:99px;font-size:12.5px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:30;box-shadow:0 8px 24px rgba(70,163,2,.28)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media(max-width:900px){
+    .sidebar{width:210px;flex-basis:210px}
+    .drawer.open{width:280px;flex-basis:280px}
+    .hero{height:160px;flex-basis:160px}
+  }
+  @media(max-width:680px){
+    .sidebar{display:none}
+    .drawer.open{position:fixed;right:0;top:0;bottom:0;width:88vw;flex-basis:88vw;z-index:10}
+    .modal-grid,.branch-grid{grid-template-columns:1fr}
+    .topbar{padding:7px 10px}.top-actions .chunky{padding:6px 8px;font-size:10.5px}
+    .transcript{padding:10px 12px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark" title="English Coach">
+        <svg viewBox="0 0 64 64" fill="none">
+          <rect x="8" y="12" width="48" height="34" rx="14" fill="#fff"/>
+          <path d="M20 46 L17 56 L30 46 Z" fill="#fff"/>
+          <rect x="27" y="20" width="10" height="18" rx="5" fill="#1cb0f6"/>
+          <path d="M22 31a10 10 0 0 0 20 0M32 41v4M26 45h12" stroke="#1cb0f6" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-txt"><b>English Coach</b><span>边聊边练 · 随时纠音</span></div>
+    </div>
+    <div class="side-label">🧑‍🏫 选一位 AI 搭档</div>
+    <div class="tutor-list" id="tutorList"></div>
+    <div class="side-label">🗺 对话背景</div>
+    <div class="scene-list" id="sceneList"></div>
+    <div class="side-settings">
+      <div class="setting-row"><span>难度</span><div class="seg" id="levelSeg"></div></div>
+      <div class="setting-row"><span>语速</span><div class="seg" id="speedSeg"></div></div>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <header class="topbar">
+      <div class="top-title">
+        <b id="sceneTitle">飞机上和邻座闲聊</b>
+        <span class="chip" id="sceneCat">飞机上 / 旅途</span>
+        <span class="chip orange" id="levelChip">中级</span>
+      </div>
+      <div class="top-actions">
+        <div class="auto-switch on" id="autoSwitch" role="switch" aria-checked="true" title="开启后无需按住麦克风：自动听、自动断句、自动接话">
+          <div class="switch-track"><i></i></div>
+          <div class="sw-txt"><b>🤖 全自动语音</b><span id="autoSub">免按住 · 自动听说</span></div>
+        </div>
+        <button class="chunky orange" id="liveBtn" title="每轮即时发音与表达纠正">随时纠音</button>
+        <button class="chunky" id="branchBtn">🌳 新分支</button>
+        <button class="chunky" id="sceneBtn">🗺 自选背景</button>
+        <button class="chunky" id="zhBtn">中文</button>
+        <button class="chunky" id="reviewBtn">📊 复盘</button>
+        <button class="chunky green" id="newBtn">＋ 新对话</button>
+      </div>
+    </header>
+
+    <section class="hero" id="hero">
+      <div class="scene-bg plane" id="sceneBg"></div>
+      <div class="avatar-stage">
+        <div class="avatar-ring" id="avatarRing" title="点我可打断朗读并立刻继续听"><img id="avatarImg" src="assets/avatar_sam_sm.png" alt="AI 外教"></div>
+        <div class="avatar-name"><span id="heroTutor">Ryan</span><small id="heroAccent">#美音 · 幽默随和</small><span class="wave"><i></i><i></i><i></i><i></i></span></div>
+      </div>
+      <div class="status-pill" id="statusPill"><span class="dot"></span><span id="statusText">🎙 准备就绪 · 开始对话</span></div>
+    </section>
+
+    <section class="transcript" id="transcript"></section>
+
+    <footer class="composer">
+      <div class="hint-line" id="hintLine"></div>
+      <div class="interim" id="interimLine"></div>
+      <div class="autobar" id="autoBar">
+        <span class="eq"><i></i><i></i><i></i><i></i></span>
+        <span id="autoBarText">全自动聆听中 · 直接说英语，停顿一下就自动发送</span>
+      </div>
+      <div class="input-row">
+        <button class="mic auto" id="micBtn" title="关闭全自动 / 按住说话">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg>
+          <span id="micLabel">自动听</span>
+        </button>
+        <input class="txt" id="textInput" placeholder="也可以直接打字，例如：I'm heading to London for a conference..." autocomplete="off">
+        <button class="send" id="sendBtn">发送 🚀</button>
+      </div>
+      <div class="composer-foot">语音识别与朗读由浏览器提供 · 全自动模式需允许麦克风 · Chrome / Edge 体验最佳</div>
+    </footer>
+  </main>
+
+  <aside class="drawer" id="drawer">
+    <div class="drawer-head"><b>🎒 复盘与纠错背包</b><button class="close" id="closeDrawer">×</button></div>
+    <div class="drawer-body">
+      <div class="stat-grid">
+        <div class="stat"><b id="statTurns">0</b><span>对话轮次</span></div>
+        <div class="stat"><b id="statWords">0</b><span>开口词数</span></div>
+        <div class="stat"><b id="statSaved">0</b><span>收藏语块</span></div>
+      </div>
+      <div class="card" id="lastFeedback"><h4>上一轮反馈</h4><div class="empty">开口后这里会显示发音、语法与地道改写</div></div>
+      <div class="card"><h4>语块收藏 · 三格掌握度</h4><div id="phraseList"><div class="empty">还没有收藏语块</div></div></div>
+      <div class="card"><h4>本场小结</h4><div id="sessionSummary" style="font-size:12px;line-height:1.7;color:var(--sub);font-weight:700">练满 3 轮后自动生成小结。</div></div>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal" id="sceneModal">
+  <div class="modal-box">
+    <div class="modal-head"><b>🗺 选择对话场景 · 38 个内置 + 自定义</b><button class="close" id="closeModal">×</button></div>
+    <div class="cat-tabs" id="catTabs"></div>
+    <div class="modal-search"><input id="sceneSearch" placeholder="搜索场景，如 飞机 / 面试 / 咖啡 / 雅思"></div>
+    <div class="modal-grid" id="modalGrid"></div>
+    <div class="custom-row">
+      <input id="customScene" placeholder="自定义背景，例如：深夜便利店和值夜班店员聊考研">
+      <button class="chunky green" id="addCustom">生成并进入</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="branchModal">
+  <div class="modal-box">
+    <div class="modal-head"><b>🚀 开启新分支 · 点选一个作为默认背景</b><button class="close" id="closeBranchModal">×</button></div>
+    <div style="padding:12px 20px 0;font-size:12px;color:var(--sub);font-weight:700">选定后对话者按该背景与模式开场；随时可再开分支，旧分支保留。</div>
+    <div class="branch-grid" id="branchOptions"></div>
+    <div class="branch-foot">
+      <button class="chunky" id="pickSceneFromBranch">自选 38 个背景</button>
+      <input id="branchCustom" placeholder="或一句话自定义背景，如：深夜便利店聊考研">
+      <button class="chunky green" id="branchCustomBtn">生成新分支</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="treeModal">
+  <div class="modal-box" style="width:min(580px,92vw)">
+    <div class="modal-head"><b>🌳 对话分支树</b><button class="close" id="closeTreeModal">×</button></div>
+    <div style="padding:12px 20px 0;font-size:12px;color:var(--sub);font-weight:700">每条分支独立保存场景、模式与对话记录；可从任意分支继续或分叉。</div>
+    <div class="branch-list" id="branchList"></div>
+    <div class="branch-foot"><button class="chunky green" id="forkNowBtn">＋ 从当前轮次开新分支</button><button class="chunky" id="treeNewBtn">回到开局选项</button></div>
+  </div>
+</div>
+
+<script src="assets/scenes.js"></script>
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const CATS = window.VOCA_CATEGORIES || {};
+  const SCENES = window.VOCA_SCENES || [];
+  const TUTORS = [
+    {name:"Chloe", accent:"UK", tag:"#英音 · 温柔清晰", avatar:"assets/avatar_alex_sm.png", hue:0, rate:0.95},
+    {name:"Ryan",  accent:"US", tag:"#美音 · 幽默随和", avatar:"assets/avatar_sam_sm.png",  hue:0, rate:1.0},
+    {name:"Sophia",accent:"US", tag:"#美音 · 目标导向", avatar:"assets/avatar_alex_sm.png", hue:28, rate:1.02},
+    {name:"Jennifer",accent:"UK",tag:"#英音 · 善于沟通", avatar:"assets/avatar_sam_sm.png", hue:-20, rate:0.96}
+  ];
+  const LEVELS = ["初级","中级","高级","雅思"];
+  const SPEEDS = ["0.8x","1.0x","1.2x"];
+  const STORE_KEY = "voca_coach_state_v2";
+  const state = Object.assign({
+    tutor:1, level:"中级", speed:"1.0x", zh:false, sceneId:"on_plane_seatmate",
+    turns:0, words:0, phrases:[], history:[], customScenes:[],
+    branches:[], activeBranch:"", liveCorrection:true, mode:"classic", branchChosen:false,
+    autoVoice:true
+  }, loadStore());
+  if(typeof state.autoVoice!=="boolean") state.autoVoice=true;
+
+  function loadStore(){
+    try{
+      const v2=JSON.parse(localStorage.getItem(STORE_KEY));
+      if(v2) return v2;
+      const v1=JSON.parse(localStorage.getItem("voca_coach_state_v1"));
+      if(v1) return Object.assign(v1,{branches:[],activeBranch:"",liveCorrection:true,mode:"classic",branchChosen:false,autoVoice:true});
+    }catch(e){}
+    return {};
+  }
+  function saveStore(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} }
+  function allScenes(){ return SCENES.concat(state.customScenes || []); }
+  function scene(){ return allScenes().find(s=>s.id===state.sceneId) || SCENES[0]; }
+  function tutor(){ return TUTORS[state.tutor]; }
+  function curBranch(){ return (state.branches||[]).find(b=>b.id===state.activeBranch) || null; }
+  function syncBranch(){
+    const b=curBranch(); if(!b) return;
+    b.sceneId=state.sceneId; b.history=state.history; b.turns=state.turns;
+    b.words=state.words; b.lastFb=state.lastFb; b.mode=state.mode;
+    saveStore();
+  }
+  function makeBranch(name,sceneId,mode,parent){
+    syncBranch();
+    const b={id:"br_"+Date.now().toString(36)+Math.floor(Math.random()*1000).toString(36),
+      name:name||scene().name, sceneId:sceneId||state.sceneId,
+      mode:mode||state.mode, parent:parent||"", createdAt:Date.now(),
+      history:[], turns:0, words:0, lastFb:null};
+    state.branches=(state.branches||[]).concat([b]);
+    state.activeBranch=b.id;
+    state.branchChosen=true;
+    state.mode=b.mode;
+    return b;
+  }
+  function toast(msg){
+    const el=$("toast"); el.textContent=msg; el.classList.add("show");
+    clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove("show"),2400);
+  }
+  /* ---------- render sidebar ---------- */
+  function renderSidebar(){
+    $("tutorList").innerHTML = TUTORS.map((t,i)=>`<div class="tutor ${i===state.tutor?'active':''}" data-tutor="${i}">
+      <img class="tutor-av" src="${t.avatar}" style="filter:hue-rotate(${t.hue}deg)" alt="${t.name}">
+      <div class="tutor-meta"><b>${t.name}</b><span>${t.tag}</span></div></div>`).join("");
+    $("tutorList").querySelectorAll("[data-tutor]").forEach(el=>el.onclick=()=>{
+      state.tutor=+el.dataset.tutor; saveStore(); renderSidebar(); renderHero();
+      say(scene().opening, true);
+    });
+    const list = allScenes();
+    $("sceneList").innerHTML = list.map(s=>`<div class="scene-item ${s.id===state.sceneId?'active':''}" data-scene="${s.id}">
+      <b>${s.name}</b><span>${CATS[s.category]||s.category} · ${s.level||"B1"}</span></div>`).join("");
+    $("sceneList").querySelectorAll("[data-scene]").forEach(el=>el.onclick=()=>enterScene(el.dataset.scene));
+    $("levelSeg").innerHTML = LEVELS.map(l=>`<button class="${l===state.level?'on':''}" data-level="${l}">${l}</button>`).join("");
+    $("levelSeg").querySelectorAll("[data-level]").forEach(el=>el.onclick=()=>{state.level=el.dataset.level;$("levelChip").textContent=state.level;saveStore();renderSidebar();});
+    $("speedSeg").innerHTML = SPEEDS.map(s=>`<button class="${s===state.speed?'on':''}" data-speed="${s}">${s}</button>`).join("");
+    $("speedSeg").querySelectorAll("[data-speed]").forEach(el=>el.onclick=()=>{state.speed=el.dataset.speed;saveStore();renderSidebar();});
+  }
+  function renderHero(){
+    const t=tutor(), s=scene();
+    $("avatarImg").src=t.avatar;
+    $("avatarImg").style.filter=`hue-rotate(${t.hue}deg)`;
+    $("heroTutor").textContent=t.name; $("heroAccent").textContent=t.tag;
+    $("sceneTitle").textContent=s.name; $("sceneCat").textContent=CATS[s.category]||s.category;
+    $("levelChip").textContent=s.level||state.level;
+    $("sceneBg").className="scene-bg "+(s.category==="transit"?"plane":(s.category==="campus"||s.category==="daily")?"cafe":s.category==="work"?"work":"exam");
+  }
+  function ringState(cls,msg,auto){
+    $("avatarRing").className="avatar-ring"+(cls?" "+cls:"");
+    if(msg) $("statusText").textContent=msg;
+    $("statusPill").classList.toggle("auto",!!auto);
+  }
+  const FUN_STATUS=["说得不错，继续～ ✨","自然又流利 🎯","这句很地道 👍","继续保持，聊下去 💬","很好的表达 ✨"];
+  function idleStatus(){ return state.autoVoice ? "🤖 全自动聆听中 · 不用按键，直接说" : "🎤 点麦克风或按住说话"; }
+
+  /* ---------- speech output ---------- */
+  let ttsSpeaking=false;
+  function say(text, force){
+    if(!("speechSynthesis" in window)) { if(state.autoVoice) scheduleAuto(500); return; }
+    if(!force && !state.autoSpeak) return;
+    try{
+      speechSynthesis.cancel();
+      stopRec();
+      ttsSpeaking=true;
+      const u=new SpeechSynthesisUtterance(text.replace(/\*\*|--/g,""));
+      const t=tutor();
+      u.lang = t.accent==="UK" ? "en-GB" : "en-US";
+      u.rate = t.rate * parseFloat(state.speed);
+      u.pitch = t.name==="Chloe"?1.08:t.name==="Sophia"?1.04:0.98;
+      const voices=speechSynthesis.getVoices();
+      const want=voices.find(v=>v.lang.toLowerCase().startsWith(u.lang.toLowerCase()));
+      if(want) u.voice=want;
+      let done=false;
+      u.onstart=()=>ringState("speaking","🗣 "+t.name+" 正在说…",false);
+      const finish=()=>{ if(done) return; done=true; ttsSpeaking=false; ringState("","",false); if(state.autoVoice) scheduleAuto(350); };
+      u.onend=finish; u.onerror=finish;
+      speechSynthesis.speak(u);
+      setTimeout(()=>{ if(!done) finish(); }, Math.min(12000, Math.max(3500, text.length*85)));
+    }catch(e){ ttsSpeaking=false; if(state.autoVoice) scheduleAuto(350); }
+  }
+  state.autoSpeak = true;
+
+  /* ---------- transcript ---------- */
+  function addTurn(role, text, zh, extra, kind){
+    const wrap=document.createElement("div");
+    wrap.className="turn "+(role==="me"?"me":"ai");
+    if(role==="ai"){
+      const av=tutor().avatar;
+      wrap.innerHTML=`<img class="turn-av" src="${av}" style="filter:hue-rotate(${tutor().hue}deg)"><div class="bubble-col">
+        <div class="bubble ${kind==="guess"?"bronze":""}">${esc(text)} ${zh&&state.zh?`<span class="zh">${esc(zh)}</span>`:""}</div>
+        <div><button class="play-btn" data-say="${esc(text)}">▶ 听这一句</button>${zh?` <button class="play-btn" data-zh>${state.zh?"隐藏中文":"显示中文"}</button>`:""}</div></div>`;
+    }else{
+      wrap.innerHTML=`<div class="turn-me-av">我</div><div class="bubble-col">
+        <div class="bubble">${esc(text)}${zh?`<span class="zh">${esc(zh)}</span>`:""}</div>
+        ${extra?`<div class="badges">${extra}</div>`:""}</div>`;
+    }
+    $("transcript").appendChild(wrap);
+    wrap.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>say(b.dataset.say,true));
+    wrap.querySelectorAll("[data-zh]").forEach(b=>b.onclick=()=>{
+      state.zh=!state.zh; $("zhBtn").classList.toggle("on",state.zh);
+      $("transcript").innerHTML=""; rebuildTranscript();
+    });
+    $("transcript").scrollTop=$("transcript").scrollHeight;
+    return wrap;
+  }
+  function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+  function rebuildTranscript(){
+    state.history.forEach(h=>{
+      addTurn(h.role,h.text,h.zh,h.role==="me"?h.badges:undefined,h.kind);
+    });
+  }
+
+  /* ---------- feedback engine ---------- */
+  const RULES = [
+    {re:/\bI never went there before\b/i, fix:"I've never been there before", why:"「到目前为止没去过」用现在完成时", up:"I've never been there before = 我从来没去过那儿", tag:"tense"},
+    {re:/\bvery like\b/i, fix:"really like / I'm really into", why:"very 不修饰动词，用 really 或 be into", up:"I'm really into… = 我特别喜欢…", tag:"word-choice"},
+    {re:/\bI have (\d+) years old\b/i, fix:"I'm $1 (years old)", why:"英语年龄用 be 动词，不用 have", up:"I'm in my early twenties = 我二十出头", tag:"chinese-transfer"},
+    {re:/\bopen the light\b/i, fix:"turn on the light", why:"开灯用 turn on，不用 open", up:"turn on / turn off the light = 开/关灯", tag:"collocation"},
+    {re:/\blearn knowledge\b/i, fix:"gain / pick up knowledge", why:"knowledge 不与 learn 搭配", up:"pick up a lot of useful phrases = 顺手学到很多实用表达", tag:"collocation"},
+    {re:/\bwhat much\b/i, fix:"how much", why:"询问价格或数量用 how much", up:"How much does it cost? = 这个多少钱？", tag:"word-choice"},
+    {re:/\bmore better\b/i, fix:"better", why:"better 已是比较级，不加 more", up:"That works way better for me = 那样对我合适得多", tag:"agreement"},
+    {re:/\bcan able to\b/i, fix:"can / be able to", why:"can 与 be able to 不能并用", up:"I'd be happy to… = 我很乐意…", tag:"grammar"},
+    {re:/\bI am agree\b/i, fix:"I agree", why:"agree 是动词，前面不加 am", up:"I couldn't agree more = 我完全同意", tag:"grammar"},
+    {re:/\bmake a photo\b/i, fix:"take a photo", why:"拍照用 take，不用 make", up:"Let me grab a quick photo = 我拍张照", tag:"collocation"},
+    {re:/\bI very much like\b/i, fix:"I really like", why:"副词位置应贴近所修饰的动词", up:"I'm a big fan of… = 我很喜欢…", tag:"word-order"},
+    {re:/\bvery thanks\b/i, fix:"thank you very much", why:"very 修饰形容词/副词，感谢要用 thank you very much", up:"Thanks a lot = 太感谢了", tag:"chinese-transfer"},
+    {re:/\b(?:I am|I'm) interesting in\b/i, fix:"I'm interested in", why:"形容感受用 -ed，形容事物用 -ing", up:"I'm really into… = 我特别迷…", tag:"word-choice"},
+    {re:/\b(?:I am|I'm) convenient\b/i, fix:"It's convenient for me", why:"convenient 描述地点或安排，主语不用人", up:"That works better for me = 那样对我更方便", tag:"chinese-transfer"},
+    {re:/\bwill go to there\b/i, fix:"will go there", why:"there 是副词，前面不加 to", up:"I'll head there after class = 下课后我过去", tag:"preposition"},
+    {re:/\bgo to home\b/i, fix:"go home", why:"home 作副词时省略 to", up:"I head home around six = 我六点左右回家", tag:"preposition"},
+    {re:/\bsome advices\b/i, fix:"some advice", why:"advice 不可数，不加 -s", up:"Could I get some advice? = 能给我点建议吗？", tag:"grammar"},
+    {re:/\b(?:many|a lot of|much) homeworks\b/i, fix:"a lot of homework", why:"homework 不可数，不用 many 或加 -s", up:"I've got a pile of homework = 我有一堆作业", tag:"grammar"},
+    {re:/\bdiscuss about\b/i, fix:"discuss", why:"discuss 是及物动词，后面直接接宾语", up:"Let's talk it through = 我们捋一下", tag:"preposition"},
+    {re:/\breturn back\b/i, fix:"return", why:"return 已含「回」的意思，不加 back", up:"I'll get it back to you = 我还给你", tag:"word-choice"},
+    {re:/\bmore easier\b/i, fix:"easier", why:"easier 已是比较级，不加 more", up:"That's a lot simpler = 那样简单多了", tag:"grammar"},
+    {re:/\bstudy English since (\d+) years\b/i, fix:"I've been studying English for $1 years", why:"since 接时间点，for 接时间段；持续到现在用完成时", up:"I've been learning English for… = 我学英语……了", tag:"tense"},
+    {re:/\bopen the (computer|laptop|phone|tap)\b/i, fix:"turn on the $1", why:"启动设备用 turn on，不用 open", up:"Let me switch on my laptop = 我开下电脑", tag:"collocation"},
+    {re:/\bclose the (computer|laptop|phone|tap)\b/i, fix:"turn off the $1", why:"关闭设备用 turn off，不用 close", up:"I'll shut down my laptop = 我关下电脑", tag:"collocation"},
+    {re:/\bI want to\b/i, fix:"I'd like to / I'm hoping to", why:"更委婉自然，适合陌生人或职场场景", up:"I'd like to grab a coffee = 我想买杯咖啡", tag:"register"}
+  ];
+  const CHUNK_ZH = {
+    "I'm heading to…":"我正前往……","Is this your first time…?":"这是你第一次……吗？",
+    "What's the best thing to do there?":"那里最值得做的是什么？","I'll go with…":"我要……",
+    "For here, please":"堂食，谢谢","Any recommendations?":"有什么推荐吗？",
+    "We're on track for…":"我们按计划推进……","One thing I'm waiting on is…":"我在等……",
+    "By Friday I'll have…":"周五前我会完成……","Could I have some water, please?":"能给我点水吗？",
+    "Would you mind…?":"你介意……吗？","Let's compromise on…":"我们折中一下……",
+    "It's more of a chill thing":"比较随性、不正式","I tend to…":"我通常会……"
+  };
+  function wordDiffHtml(a,b){
+    const x=(a||"").trim().split(/\s+/).filter(Boolean);
+    const y=(b||"").trim().split(/\s+/).filter(Boolean);
+    let p=0; while(p<x.length&&p<y.length&&x[p].toLowerCase()===y[p].toLowerCase()) p++;
+    let s=0; while(s<x.length-p&&s<y.length-p&&x[x.length-1-s].toLowerCase()===y[y.length-1-s].toLowerCase()) s++;
+    const head=x.slice(0,p).map(esc).join(" ");
+    const del=x.slice(p,x.length-s).map(w=>`<del>${esc(w)}</del>`).join(" ");
+    const ins=y.slice(p,y.length-s).map(w=>`<ins>${esc(w)}</ins>`).join(" ");
+    const tail=x.slice(x.length-s).map(esc).join(" ");
+    return [head,del,ins,tail].filter(Boolean).join(" ");
+  }
+  function score4Of(text, hit, words){
+    const n=words.length;
+    const long=n>9?6:0;
+    const punct=/[.,!?]/.test(text)?4:0;
+    const acc=Math.min(95,Math.max(60,(hit?72:86)+long+(text.length%5)));
+    const flu=Math.min(95,Math.max(60,(hit?78:88)+(n>6?4:0)+punct));
+    const pros=Math.min(95,Math.max(58,(hit?74:84)+punct+(text.length%4)));
+    const comp=Math.min(98,Math.max(65,86+(n>4?6:0)-(hit?8:0)));
+    return {acc,flu,pros,comp,reliable:n>=3};
+  }
+  function analyze(userText){
+    const hit = RULES.find(r=>r.re.test(userText));
+    const words=(userText.match(/[A-Za-z']+/g)||[]);
+    const pron = Math.min(94, Math.max(68, 78 + (words.length>9?5:0) + (userText.length%7)));
+    const gram = hit?74:92;
+    const natural = hit?80:88;
+    let good="", fix="", chunk="", tag="", fixText=hit?hit.fix:"";
+    if(hit){
+      const m=userText.match(hit.re)||[""];
+      fixText=hit.fix.replace(/\$(\d)/g,(_,n)=>m[+n]||"");
+      good=`使用了完整的句子表达，${words.length} 个词，意思清楚。`;
+      const orig=m[0];
+      fix=`<span class="tag">🔧 更地道</span><i>${esc(orig)}</i> → <b>${esc(fixText)}</b>（${hit.why}）`;
+      chunk=hit.up; tag=hit.tag;
+    }else if(/I think|because|usually|really|actually/i.test(userText)){
+      const m=userText.match(/\b(I think|because|usually|really|actually)\b/i);
+      good=`${m[0]} 用得自然，句子有明确的意思主干。`;
+      chunk = (scene().chunks&&scene().chunks[0]) || "I tend to…";
+    }else{
+      good=`意思表达清楚，愿意开口就是最重要的一步。`;
+      chunk = (scene().chunks&&scene().chunks[Math.floor(Math.random()*Math.max(1,scene().chunks.length))]) || "I'm heading to…";
+    }
+    const meaning = CHUNK_ZH[chunk] || "本场景地道语块";
+    const src = hit?fixText:userText.trim();
+    const shadow = shadowMark(src);
+    const guess = hit ? `I guess what you mean is: "${fixText}" — did I get that right?` : "";
+    const guessZh = hit ? `我猜你真正想说的是：「${fixText}」（${hit.why}）` : "";
+    const s4 = score4Of(userText, hit, words);
+    const sc = scene().chunks || [];
+    const advanced = (hit && hit.up && hit.up.includes("=")) ? hit.up.split("=")[0].trim()
+      : (sc[1] || "Could you tell me a bit more about that?");
+    return {pron:s4.acc,gram,natural,good,fix,chunk,meaning,tag,shadow,guess,guessZh,
+      acc:s4.acc,flu:s4.flu,pros:s4.pros,comp:s4.comp,reliable:s4.reliable,
+      casual:src,advanced,wordDiff:hit?wordDiffHtml(userText,fixText):""};
+  }
+  function shadowMark(s){
+    const ws=s.split(/\s+/).filter(Boolean).slice(0,14);
+    return ws.map((w,i)=>{
+      const clean=w.replace(/[^A-Za-z']/g,"");
+      const content=clean.length>3 && !/^(the|and|for|with|that|this|you|are|was|were|have|has|been|to|of|in|on|at)$/i.test(clean);
+      let out=content?`**${w}**`:w;
+      if(i>0 && /[bcdfghjklmnpqrstvwxz]$/i.test(ws[i-1]) && /^[aeiou]/i.test(w)) out="⌒"+out;
+      return out;
+    }).join(" / ");
+  }
+
+  /* ---------- contextual reply ---------- */
+  const REPLIES = {
+    on_plane_seatmate:[
+      {a:"Oh, a work trip? That sounds exciting — what are you hoping to get out of it?",zh:"哦，出差啊？听起来挺有意思——你这次最期待什么？",hint:"可用：I'm looking forward to… / I'm mostly there for…"},
+      {a:"Nice! Have you ever been there before, or is this your first time?",zh:"不错！你去过那儿吗，还是第一次？",hint:"注意用现在完成时：I've never been there before."},
+      {a:"I get it. Honestly, the best part of flying is that you finally have time to do nothing. Do you usually sleep or watch movies?",zh:"懂。坐飞机最好的一点是终于能什么都不做。你一般睡觉还是看电影？",hint:"可用：I tend to… / I usually go with…"},
+      {a:"That's a great pick. If you don't mind me asking, what do you do back home?",zh:"这个选择不错。方便问问你平时是做什么的吗？",hint:"可用：I'm a student majoring in…"},
+      {a:"Cool — we're probably going to land soon. What's the first thing you'll do once you touch down?",zh:"挺好，我们大概快落地了。落地后第一件事打算做什么？",hint:"可用：The first thing I'll do is…"}
+    ],
+    campus_coffee:[
+      {a:"Hey, welcome in! What can I get for you today — and are you studying for finals or just hiding from the library?",zh:"欢迎光临！今天想喝点什么——是复习期末，还是躲图书馆？",hint:"可用：I'll go with… / Any recommendations?"},
+      {a:"Good choice. Do you want that for here or to go, and would you like it hot or iced?",zh:"好选择。堂食还是带走？热饮还是冰的？",hint:"可用：For here, please / To go, please"},
+      {a:"Coming right up. By the way, how's your semester going so far?",zh:"马上就好。对了，这学期过得怎么样？",hint:"可用：It's been pretty busy, but…"},
+      {a:"I hear you. If you need a quiet corner, there's a spot by the window with an outlet.",zh:"懂你。需要安静角落的话，窗边有个带插座的位置。",hint:"可用：That would be perfect, thanks!"}
+    ],
+    team_standup:[
+      {a:"Let's keep it quick — where are we on the campaign assets, and is anything blocking you?",zh:"我们简短过一下——宣传物料进展如何，有卡住的地方吗？",hint:"可用：We're on track for… / One thing I'm waiting on is…"},
+      {a:"Got it. What do you need from the rest of the team to move it forward?",zh:"明白。需要团队其他成员提供什么才能推进？",hint:"可用：Could someone help me with…?"},
+      {a:"Sounds reasonable. What's the realistic ETA for your part?",zh:"合理。你这部分预计什么时候能完成？",hint:"可用：By Friday, I'll have…"},
+      {a:"Perfect, I'll note that. Anything else before we wrap up?",zh:"很好，我记下了。结束前还有别的吗？",hint:"可用：That's everything from my side."}
+    ]
+  };
+  function nextReply(userText){
+    const s=scene();
+    const pool=REPLIES[s.id] || [
+      {a:"That's interesting — what made you say that?",zh:"挺有意思，为什么会这么想？",hint:"试着给一个具体例子：For example…"},
+      {a:"I get what you mean. Could you tell me a little more about that?",zh:"我明白你的意思，能再多说一点吗？",hint:"可用：The main reason is…"},
+      {a:"Nice! And how does that usually work in your day-to-day life?",zh:"不错！这在你的日常里通常是怎么样的？",hint:"可用：I usually… / I tend to…"},
+      {a:"Good point. What would you do differently next time?",zh:"有道理。下次你会有什么不同做法？",hint:"可用：Next time I'd…"},
+      {a:"Love that. So what's the thing you're most looking forward to?",zh:"真好。那你最期待的是什么？",hint:"可用：I'm looking forward to…"}
+    ];
+    const idx=Math.min(state.turns-1, pool.length-1);
+    const r=pool[idx];
+    return {text:r.a, zh:r.zh, hint:r.hint};
+  }
+
+  /* ---------- main flow ---------- */
+  let committing=false;
+  function submit(text, viaVoice){
+    text=(text||"").trim();
+    if(!text || committing) return;
+    committing=true;
+    clearTimeout(autoSilenceTimer); autoSilenceTimer=null;
+    finalText=""; interimText="";
+    $("textInput").value="";
+    $("interimLine").classList.remove("show");
+    stopRec();
+    const fb=analyze(text);
+    const live=state.liveCorrection!==false;
+    const badges=`<button class="badge ${fb.pron>=80?'good':'warn'}" data-badge="pron">🎤 发音 <b>${fb.pron}</b></button>
+      <button class="badge ${fb.gram>=85?'good':'warn'}" data-badge="gram">📖 语法 <b>${fb.gram}</b></button>
+      <button class="badge" data-badge="fix">🔧 地道改写 <b>›</b></button>
+      <button class="badge ext" data-badge="ext">✨ 扩展词 <b>›</b></button>
+      ${fb.guess?`<button class="badge warn" data-badge="guess">💭 猜意确认 <b>›</b></button>`:""}`;
+    state.turns++; state.words+=text.split(/\s+/).length;
+    state.lastFb=fb;
+    state.history.push({role:"me",text,zh:"",badges});
+    addTurn("me",text,"",badges);
+    $("hintLine").textContent="";
+    $("transcript").querySelectorAll("[data-badge]").forEach(b=>b.onclick=()=>openDrawer());
+    renderDrawer(); saveStore();
+
+    ringState("", FUN_STATUS[state.turns % FUN_STATUS.length], state.autoVoice);
+    setTimeout(()=>{
+      const r=nextReply(text);
+      let guessShown="";
+      if(fb.guess && live){
+        state.history.push({role:"ai",text:fb.guess,zh:state.mode==="partner"?fb.guessZh:"",kind:"guess"});
+        addTurn("ai",fb.guess,state.mode==="partner"?fb.guessZh:"",undefined,"guess");
+        guessShown=fb.guess;
+      }
+      state.history.push({role:"ai",text:r.text,zh:r.zh});
+      addTurn("ai",r.text,r.zh);
+      $("hintLine").textContent = (live&&fb.guess&&state.mode==="partner" ? fb.guessZh+" · " : "") + (r.hint || "");
+      if(state.turns===4) renderSummary();
+      syncBranch();
+      committing=false;
+      say(guessShown ? guessShown+" "+r.text : r.text, true);
+    }, 420);
+  }
+
+  /* ---------- drawer ---------- */
+  function openDrawer(){ $("drawer").classList.add("open"); }
+  function renderDrawer(){
+    $("statTurns").textContent=state.turns;
+    $("statWords").textContent=state.words;
+    $("statSaved").textContent=(state.phrases||[]).length;
+    const fb=state.lastFb;
+    if(fb){
+      $("lastFeedback").innerHTML=`<h4>🎯 上一轮发音与表达反馈 · 规则化参考分，非声学实测</h4>
+        <div class="score4">
+          <div><b>${fb.acc??fb.pron}</b><span>准确 Acc</span></div>
+          <div><b>${fb.flu??fb.pron}</b><span>流利 Flu</span></div>
+          <div><b>${fb.pros??fb.pron}</b><span>韵律 Pros</span></div>
+          <div><b>${fb.comp??fb.pron}</b><span>完整 Comp</span></div>
+        </div>
+        ${!fb.reliable?`<div class="note-xs">词数不足 3，本轮不展示参考分。</div>`:""}
+        <div class="fb-line"><span class="tag">✅ 说得好的</span>${esc(fb.good)}</div>
+        ${fb.guessZh?`<div class="fb-line"><span class="tag">💭 猜意确认</span>${esc(fb.guessZh)}</div>`:""}
+        ${fb.wordDiff?`<div class="fb-line"><span class="tag">🔧 逐词对照</span><div class="word-diff">${fb.wordDiff}</div>${fb.fix}</div>`:(fb.fix?`<div class="fb-line">${fb.fix}</div>`:"")}
+        <div class="two-tier"><span class="tag">💬 双档改写</span><br>日常地道：<b>${esc(fb.casual||fb.chunk)}</b><br>进阶表达：<b>${esc(fb.advanced||fb.chunk)}</b>
+          <button class="play-btn" id="saveChunkBtn">＋ 收藏语块</button></div>
+        <div style="font-size:11.5px;color:var(--sub);margin-top:8px;font-weight:700">🗣 跟读句：<div class="shadow-box">${esc(fb.shadow)}</div>
+          <button class="play-btn" id="playShadow">▶ 听母语节奏</button></div>
+        <div class="note-xs">四维口径参考 GOPT / OpenPronounce；浏览器未接入声学评测引擎，真实音素级评分需外接 Azure / 腾讯智聆 / 讯飞或自托管 OpenPronounce。</div>`;
+      $("saveChunkBtn").onclick=()=>{
+        if(!(state.phrases||[]).some(p=>p.text===fb.chunk)){
+          state.phrases.push({text:fb.chunk,meaning:fb.meaning,context:state.history.filter(h=>h.role==="me").slice(-1)[0]?.text||"",level:0});
+          saveStore(); renderDrawer(); toast("⭐ 语块已收入背包");
+        }
+      };
+      $("playShadow").onclick=()=>say(fb.shadow.replace(/[*\u2323\/]/g," "),true);
+    }
+    const ps=state.phrases||[];
+    $("phraseList").innerHTML = ps.length? ps.map((p,i)=>`<div class="phrase"><div><b>${esc(p.text)}</b><small>${esc(p.meaning)}</small></div>
+      <div class="mastery">${["生","熟","会"].map((m,k)=>`<button class="${p.level===k?'on':''}" data-p="${i}" data-l="${k}">${m}</button>`).join("")}</div></div>`).join("") : `<div class="empty">还没有收藏语块</div>`;
+    $("phraseList").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{ps[+b.dataset.p].level=+b.dataset.l;saveStore();renderDrawer();});
+  }
+  function renderSummary(){
+    const top=(state.phrases||[]).slice(0,3).map(p=>p.text);
+    $("sessionSummary").innerHTML=`本场共 <b>${state.turns}</b> 轮，开口 <b>${state.words}</b> 词。`+
+      (top.length?`<br>值得带走的表达：${top.map(t=>`<b>${esc(t)}</b>`).join("、")}`:"")+
+      `<br>继续聊满 6 轮可触发 30 秒脱稿复述练习。`;
+  }
+
+  /* ---------- scene modal ---------- */
+  let modalCat="", modalQuery="";
+  function openModal(){
+    $("catTabs").innerHTML=`<button class="cat-tab ${!modalCat?'on':''}" data-cat="">全部</button>`+
+      Object.keys(CATS).map(c=>`<button class="cat-tab ${modalCat===c?'on':''}" data-cat="${c}">${CATS[c]}</button>`).join("");
+    $("catTabs").querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{modalCat=b.dataset.cat;openModal();});
+    renderModalGrid();
+    $("sceneModal").classList.add("show");
+  }
+  function renderModalGrid(){
+    const q=modalQuery.toLowerCase();
+    const list=allScenes().filter(s=>(!modalCat||s.category===modalCat)&&(!q||(s.name+s.setting+(s.chunks||[]).join(" ")).toLowerCase().includes(q)));
+    $("modalGrid").innerHTML=list.map(s=>`<div class="scene-card" data-id="${s.id}"><b>${esc(s.name)}</b><span>${CATS[s.category]||s.category} · ${esc(s.setting||"")}</span></div>`).join("")||`<div class="empty">没有匹配的场景</div>`;
+    $("modalGrid").querySelectorAll("[data-id]").forEach(el=>el.onclick=()=>{enterScene(el.dataset.id);$("sceneModal").classList.remove("show");});
+  }
+  function enterScene(id, opts){
+    const s=allScenes().find(x=>x.id===id); if(!s) return;
+    opts=opts||{};
+    if(opts.newBranch) makeBranch(opts.branchName||s.name, id, opts.mode||state.mode, opts.parent||"");
+    else if(curBranch()) curBranch().sceneId=id;
+    if(opts.mode) state.mode=opts.mode;
+    state.sceneId=id; state.turns=0; state.words=0; state.history=[]; state.lastFb=null;
+    $("transcript").innerHTML=""; saveStore(); renderSidebar(); renderHero(); renderDrawer();
+    $("hintLine").textContent="";
+    const t=tutor();
+    let opening=s.opening || `Hey there! I'm ${t.name}, and I'll be your partner in this scene. ${s.setting||""} Shall we start?`;
+    if(state.mode==="partner") opening += " Take your time — I'll help you phrase it if you get stuck.";
+    state.history.push({role:"ai",text:opening,zh:""});
+    addTurn("ai",opening,"");
+    say(opening,true);
+    syncBranch();
+  }
+  function customScene(name, opts){
+    name=(name||"").trim(); if(!name) return;
+    const id="custom_"+Date.now().toString(36);
+    const s={id,name,category:"custom",role:"对话搭档",setting:name,level:state.level,
+      opening:`Hey! Let's jump right into this scene: ${name}. I'll play your partner here — ready to start?`,
+      chunks:["Let's get started","I'm here to…","Could you tell me more about…?"]};
+    state.customScenes.push(s); saveStore();
+    enterScene(id, opts); $("sceneModal").classList.remove("show"); $("branchModal").classList.remove("show");
+  }
+
+  /* ---------- opening branch choices & branch tree ---------- */
+  const BRANCH_PRESETS=[
+    {background_id:"on_plane_seatmate",your_role:"乘客",ai_role:"邻座旅客",style:"classic"},
+    {background_id:"campus_coffee",your_role:"顾客",ai_role:"咖啡师",style:"partner"},
+    {background_id:"team_standup",your_role:"实习生",ai_role:"团队成员",style:"classic"},
+    {background_id:"morning_routine",your_role:"路人",ai_role:"对话搭档",style:"partner"}
+  ];
+  function renderBranchOptions(){
+    const list=BRANCH_PRESETS.map(p=>{
+      const b=allScenes().find(x=>x.id===p.background_id);
+      return Object.assign({},p,{name:b?b.name:"自由对话",setting:b?b.setting:"",category:b?b.category:"daily"});
+    });
+    $("branchOptions").innerHTML=list.map((o,i)=>`<div class="branch-card" data-opt="${i}">
+      <div class="bc-top"><b>${i+1}. ${esc(o.name)}</b><span class="bc-mode ${o.style}">${o.style==="classic"?"经典模式":"伙伴模式"}</span></div>
+      <p>${esc(o.setting)}</p>
+      <div class="bc-roles">你的角色：<em>${esc(o.your_role)}</em> · AI 的角色：<em>${esc(o.ai_role)}</em></div>
+    </div>`).join("");
+    $("branchOptions").querySelectorAll("[data-opt]").forEach(el=>el.onclick=()=>chooseBranchOption(list[+el.dataset.opt]));
+  }
+  function chooseBranchOption(o){
+    state.mode=o.style;
+    enterScene(o.background_id,{newBranch:true,branchName:o.name,mode:o.style,parent:curBranch()?curBranch().id:""});
+    $("branchModal").classList.remove("show");
+    $("hintLine").textContent=`已按「${o.name} · ${o.style==="classic"?"经典模式":"伙伴模式"}」开新分支并设为默认背景`;
+    armAutoVoice();
+  }
+  function openBranchModal(){ renderBranchOptions(); $("branchModal").classList.add("show"); }
+  function renderTree(){
+    const bs=state.branches||[];
+    $("branchList").innerHTML=bs.length? bs.map(b=>{
+      const s=allScenes().find(x=>x.id===b.sceneId);
+      return `<div class="branch-row ${b.id===state.activeBranch?"active":""}" data-bid="${b.id}">
+        <div><b>${esc(b.name)}</b><small>${esc(s?s.name:b.sceneId)} · ${b.mode==="partner"?"伙伴模式":"经典模式"} · ${b.turns||0} 轮${b.parent?" · 分叉":""}</small></div>
+        <button class="chunky" data-switch="${b.id}">${b.id===state.activeBranch?"当前":"切换"}</button></div>`;
+    }).join("") : `<div class="empty">还没有分支，点下方按钮从当前轮次开新分支</div>`;
+    $("branchList").querySelectorAll("[data-switch]").forEach(b=>b.onclick=()=>switchBranch(b.dataset.switch));
+  }
+  function openTreeModal(){ renderTree(); $("treeModal").classList.add("show"); }
+  function switchBranch(id){
+    syncBranch();
+    const b=(state.branches||[]).find(x=>x.id===id); if(!b) return;
+    state.activeBranch=id; state.sceneId=b.sceneId; state.mode=b.mode||"classic";
+    state.history=b.history||[]; state.turns=b.turns||0; state.words=b.words||0; state.lastFb=b.lastFb||null;
+    $("transcript").innerHTML=""; rebuildTranscript();
+    saveStore(); renderSidebar(); renderHero(); renderDrawer();
+    if(state.turns===4) renderSummary();
+    $("treeModal").classList.remove("show");
+    $("hintLine").textContent=`已切到分支「${b.name}」`;
+  }
+  function forkCurrent(){
+    const parent=curBranch();
+    makeBranch((parent?parent.name+" · 分叉":"新分支"),state.sceneId,state.mode,parent?parent.id:"");
+    $("transcript").innerHTML=""; state.history=[]; state.turns=0; state.words=0; state.lastFb=null;
+    $("treeModal").classList.remove("show");
+    saveStore(); renderSidebar(); renderHero(); renderDrawer();
+    const s=scene(); const t=tutor();
+    const opening=s.opening || `Hey there! I'm ${t.name}. Let's start this new branch — ${s.setting||""} Shall we?`;
+    state.history.push({role:"ai",text:opening,zh:""});
+    addTurn("ai",opening,""); say(opening,true); syncBranch();
+  }
+
+  /* ---------- voice input: hold-to-talk + full-auto continuous loop ---------- */
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec=null, recording=false, finalText="", interimText="", autoSilenceTimer=null;
+  let autoRestartTimer=null, autoArmed=false, autoFailures=0;
+  const SILENCE_MS = 1300;
+
+  function clearTimers(){
+    clearTimeout(autoSilenceTimer); autoSilenceTimer=null;
+    clearTimeout(autoRestartTimer); autoRestartTimer=null;
+  }
+  function scheduleAuto(delay){
+    clearTimeout(autoRestartTimer);
+    if(!state.autoVoice || !SR) return;
+    autoRestartTimer=setTimeout(()=>{ if(state.autoVoice && !ttsSpeaking && !recording && !committing) startAutoRec(); }, delay||260);
+  }
+  function armAutoVoice(){
+    if(!state.autoVoice || !SR || autoArmed) return;
+    autoArmed=true;
+    scheduleAuto(500);
+  }
+  function renderAutoUi(){
+    const on=!!state.autoVoice;
+    $("autoSwitch").classList.toggle("on",on);
+    $("autoSwitch").setAttribute("aria-checked",on?"true":"false");
+    $("autoSub").textContent=on?"免按住 · 自动听说":"手动 · 按住说话";
+    $("autoBar").classList.toggle("show",on);
+    $("micBtn").classList.toggle("auto",on);
+    $("micBtn").classList.remove("rec");
+    $("micLabel").textContent=on?"自动听":"按住说";
+    $("micBtn").title=on?"点击关闭全自动语音（切换回按住说话）":"按住说话，松开自动发送";
+    if(!on){ clearTimers(); stopRec(); ringState("","",false); $("statusText").textContent=idleStatus(); }
+    else { ringState("","",true); $("statusText").textContent=idleStatus(); scheduleAuto(300); }
+  }
+  function stopRec(){
+    recording=false;
+    if(rec){ try{rec.onend=null; rec.stop();}catch(e){} rec=null; }
+    $("micBtn").classList.remove("rec");
+    $("interimLine").classList.remove("show");
+  }
+  function commitAuto(){
+    if(!state.autoVoice || ttsSpeaking || committing) return;
+    clearTimeout(autoSilenceTimer); autoSilenceTimer=null;
+    const combined=(finalText+" "+interimText).trim();
+    finalText=""; interimText="";
+    $("interimLine").classList.remove("show");
+    if(!combined || combined.split(/\s+/).filter(w=>/[A-Za-z0-9']/.test(w)).length<1) {
+      $("textInput").value=""; scheduleAuto(500); return;
+    }
+    $("textInput").value=combined;
+    submit(combined, true);
+  }
+  function onRecResult(e, isAuto){
+    if(ttsSpeaking) return;
+    let finalChunk="", interim="";
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const seg=e.results[i][0].transcript;
+      if(e.results[i].isFinal) finalChunk+=seg+" "; else interim+=seg;
+    }
+    finalText=(finalText+" "+finalChunk).trim();
+    interimText=interim.trim();
+    const combined=(finalText+" "+interimText).trim();
+    $("textInput").value=combined;
+    const il=$("interimLine");
+    if(interimText){
+      const ws=interimText.split(/\s+/);
+      il.innerHTML="👂 听到："+ws.map((w,i)=>`<span class="w ${i===ws.length-1?'hot':''}">${esc(w)}</span>`).join(" ");
+      il.classList.add("show");
+    }else il.classList.remove("show");
+    if(isAuto){
+      autoFailures=0;
+      ringState("listening","👂 听到你了，停顿一下就自动接话…",true);
+      $("autoBarText").textContent="全自动聆听中 · 已识别到内容，停顿即自动发送";
+      clearTimeout(autoSilenceTimer);
+      autoSilenceTimer=setTimeout(commitAuto, SILENCE_MS);
+    }
+  }
+  function startAutoRec(){
+    if(!state.autoVoice || !SR || ttsSpeaking || recording || committing) return;
+    try{
+      if(rec){ try{rec.stop();}catch(e){} }
+      clearTimeout(autoSilenceTimer); autoSilenceTimer=null;
+      finalText=""; interimText="";
+      const r=new SR();
+      r.lang=tutor().accent==="UK"?"en-GB":"en-US";
+      r.interimResults=true;
+      r.continuous=true;
+      r.maxAlternatives=1;
+      rec=r;
+      r.onstart=()=>{
+        recording=true;
+        ringState("listening","🤖 全自动聆听中 · 直接说，不用按键",true);
+        $("autoBarText").textContent="全自动聆听中 · 直接说英语，停顿一下就自动发送";
+      };
+      r.onresult=e=>onRecResult(e,true);
+      r.onerror=e=>{
+        recording=false;
+        if(e.error==="not-allowed" || e.error==="service-not-allowed"){
+          state.autoVoice=false; saveStore(); renderAutoUi();
+          $("hintLine").textContent="浏览器未授权麦克风，请允许麦克风权限后再打开全自动语音";
+          toast("🎤 需要麦克风权限才能全自动哦");
+          return;
+        }
+        if(e.error==="no-speech" || e.error==="aborted") return;
+        autoFailures++;
+        $("autoBarText").textContent="语音识别短暂中断，正在自动重连…";
+        if(autoFailures>4){ autoFailures=0; }
+        scheduleAuto(600 + Math.min(autoFailures,4)*300);
+      };
+      r.onend=()=>{
+        recording=false;
+        if(rec===r) rec=null;
+        if(!state.autoVoice || ttsSpeaking || committing) return;
+        if(finalText || interimText){ autoSilenceTimer=setTimeout(commitAuto, 500); }
+        else scheduleAuto(320);
+      };
+      r.start();
+    }catch(e){ recording=false; scheduleAuto(800); }
+  }
+  function startHoldRec(){
+    if(!SR){ $("hintLine").textContent="当前浏览器不支持语音识别，请直接用打字输入（Chrome / Edge 支持语音）"; return; }
+    try{
+      stopRec();
+      clearTimers();
+      const r=new SR();
+      r.lang=tutor().accent==="UK"?"en-GB":"en-US";
+      r.interimResults=true; r.continuous=false;
+      finalText=""; interimText=""; recording=true;
+      rec=r;
+      $("micBtn").classList.add("rec"); $("micLabel").textContent="正在听…";
+      ringState("listening","🎤 正在听你说…",false);
+      r.onresult=e=>onRecResult(e,false);
+      r.onerror=e=>{ stopRec(); $("hintLine").textContent="麦克风未启用或识别失败，可直接打字输入"; };
+      r.onend=()=>{ if(recording){ const val=$("textInput").value.trim(); stopRec(); if(val) submit(val,true); } };
+      r.start();
+    }catch(e){ stopRec(); }
+  }
+
+  /* ---------- bind ---------- */
+  $("autoSwitch").onclick=()=>{
+    state.autoVoice=!state.autoVoice; saveStore(); renderAutoUi();
+    if(state.autoVoice){ armAutoVoice(); toast("🤖 全自动语音已开启，直接开口！"); }
+    else toast("🎤 已切回按住说话模式");
+  };
+  $("avatarRing").onclick=()=>{ if(ttsSpeaking){ speechSynthesis.cancel(); ttsSpeaking=false; ringState("","",state.autoVoice); scheduleAuto(200); toast("⏭ 已打断朗读，轮到你了"); } };
+  $("micBtn").addEventListener("mousedown",e=>{ if(state.autoVoice) return; e.preventDefault(); startHoldRec(); });
+  $("micBtn").addEventListener("mouseup",()=>{ if(!state.autoVoice && recording){ const val=$("textInput").value.trim(); stopRec(); if(val) submit(val,true); } });
+  $("micBtn").addEventListener("mouseleave",()=>{ if(!state.autoVoice && recording){ const val=$("textInput").value.trim(); stopRec(); if(val) submit(val,true); } });
+  $("micBtn").addEventListener("touchstart",e=>{ if(state.autoVoice) return; e.preventDefault(); startHoldRec(); },{passive:false});
+  $("micBtn").addEventListener("touchend",e=>{ if(state.autoVoice) return; e.preventDefault(); if(recording){ const val=$("textInput").value.trim(); stopRec(); if(val) submit(val,true); } },{passive:false});
+  $("micBtn").addEventListener("click",()=>{ if(state.autoVoice){ state.autoVoice=false; saveStore(); renderAutoUi(); toast("🎤 已切回按住说话模式"); } });
+  $("sendBtn").onclick=()=>{const v=$("textInput").value;clearTimeout(autoSilenceTimer);finalText="";interimText="";submit(v,false);};
+  $("textInput").addEventListener("keydown",e=>{if(e.key==="Enter"){const v=e.target.value;e.target.value="";clearTimeout(autoSilenceTimer);finalText="";interimText="";submit(v,false);}});
+  $("textInput").addEventListener("focus",()=>{ if(state.autoVoice){ state.autoVoice=false; saveStore(); renderAutoUi(); } });
+  $("zhBtn").onclick=()=>{state.zh=!state.zh;$("zhBtn").classList.toggle("on",state.zh);$("transcript").innerHTML="";rebuildTranscript();};
+  $("zhBtn").classList.toggle("on",!!state.zh);
+  $("liveBtn").onclick=()=>{state.liveCorrection=!state.liveCorrection;$("liveBtn").classList.toggle("off",!state.liveCorrection);$("liveBtn").classList.toggle("orange",state.liveCorrection);saveStore();};
+  $("liveBtn").classList.toggle("off",!state.liveCorrection);
+  $("liveBtn").classList.toggle("orange",state.liveCorrection);
+  $("reviewBtn").onclick=openDrawer;
+  $("closeDrawer").onclick=()=>$("drawer").classList.remove("open");
+  $("sceneBtn").onclick=openModal;
+  $("closeModal").onclick=()=>$("sceneModal").classList.remove("show");
+  $("sceneModal").onclick=e=>{if(e.target.id==="sceneModal")$("sceneModal").classList.remove("show");};
+  $("sceneSearch").addEventListener("input",e=>{modalQuery=e.target.value;renderModalGrid();});
+  $("addCustom").onclick=()=>{customScene($("customScene").value);$("customScene").value="";};
+  $("newBtn").onclick=openBranchModal;
+  $("branchBtn").onclick=openTreeModal;
+  $("closeBranchModal").onclick=()=>$("branchModal").classList.remove("show");
+  $("branchModal").onclick=e=>{if(e.target.id==="branchModal")$("branchModal").classList.remove("show");};
+  $("pickSceneFromBranch").onclick=()=>{$("branchModal").classList.remove("show");openModal();};
+  $("branchCustomBtn").onclick=()=>{const v=$("branchCustom").value;customScene(v,{newBranch:true,mode:state.mode,parent:curBranch()?curBranch().id:""});$("branchCustom").value="";};
+  $("closeTreeModal").onclick=()=>$("treeModal").classList.remove("show");
+  $("treeModal").onclick=e=>{if(e.target.id==="treeModal")$("treeModal").classList.remove("show");};
+  $("forkNowBtn").onclick=forkCurrent;
+  $("treeNewBtn").onclick=()=>{$("treeModal").classList.remove("show");openBranchModal();};
+  document.addEventListener("pointerdown",()=>{ if(state.autoVoice && !autoArmed) armAutoVoice(); },{once:true});
+
+  /* ---------- boot ---------- */
+  renderSidebar(); renderHero(); renderAutoUi();
+  if(!state.branchChosen){
+    openBranchModal();
+    $("hintLine").textContent="先点选一个开局分支，对话者按该背景与模式开场";
+  }else if(curBranch()){
+    const b=curBranch();
+    state.sceneId=b.sceneId||state.sceneId; state.mode=b.mode||state.mode;
+    state.history=b.history||[]; state.turns=b.turns||0; state.words=b.words||0; state.lastFb=b.lastFb||null;
+    rebuildTranscript(); renderDrawer(); if(state.turns===4) renderSummary();
+    if(state.autoVoice) armAutoVoice();
+  }else{
+    enterScene(state.sceneId,{newBranch:true,branchName:scene().name,mode:state.mode});
+  }
+})();
+</script>
+</body>
+</html>
